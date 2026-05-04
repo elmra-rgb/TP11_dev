@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test GPS - Envoi de positions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #004085;
+        }
+        
+        .info h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .info ul {
+            margin-left: 20px;
+        }
+        
+        .info li {
+            margin: 5px 0;
+        }
+        
+        .btn-quick {
+            background: #28a745;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .btn-quick:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>📍 Envoi de position GPS</h1>
+            <div class="subtitle">Test de communication avec le serveur PHP/MySQL</div>
+            
+            <form id="locationForm">
+                <div class="form-group">
+                    <label>🌐 Latitude</label>
+                    <input type="text" id="latitude" placeholder="Ex: 48.856614" value="48.856614" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>🗺️ Longitude</label>
+                    <input type="text" id="longitude" placeholder="Ex: 2.3522219" value="2.3522219" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>📅 Date et heure</label>
+                    <input type="text" id="datetime" readonly style="background: #f5f5f5;" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>📱 Identifiant du téléphone (IMEI)</label>
+                    <input type="text" id="imei" placeholder="Ex: 123456789012345" value="TEST_HTML_001" required>
+                </div>
+                
+                <button type="submit">🚀 Envoyer la position</button>
+            </form>
+            
+            <button class="btn-quick" onclick="fillRandomLocation()">🎲 Position aléatoire (Paris)</button>
+            
+            <div id="result"></div>
+            
+            <div class="info">
+                <h3>ℹ️ Informations</h3>
+                <ul>
+                    <li>Les données sont envoyées au serveur PHP</li>
+                    <li>Le serveur les insère dans la base MySQL</li>
+                    <li>L'IMEI permet d'identifier chaque appareil</li>
+                    <li>La date est automatiquement générée</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3>📊 Dernières positions enregistrées</h3>
+            <div id="recentData" style="margin-top: 15px;">
+                <p style="color: #999;">Chargement des données...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mettre à jour la date automatiquement
+        function updateDateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            const formattedDate = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+            document.getElementById('datetime').value = formattedDate;
+        }
+        
+        // Mettre à jour la date chaque seconde
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+        
+        // Position aléatoire dans Paris
+        function fillRandomLocation() {
+            // Paris: latitude entre 48.82 et 48.90, longitude entre 2.25 et 2.45
+            const lat = (48.82 + Math.random() * 0.08).toFixed(6);
+            const lon = (2.25 + Math.random() * 0.20).toFixed(6);
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lon;
+            
+            // Afficher une notification
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<div class="result success">📍 Position aléatoire générée !</div>';
+            setTimeout(() => {
+                if (resultDiv.innerHTML.includes('générée')) {
+                    resultDiv.innerHTML = '';
+                }
+            }, 2000);
+        }
+        
+        // Charger les dernières données
+        async function loadRecentData() {
+            try {
+                const response = await fetch('view_data.php');
+                const text = await response.text();
+                
+                // Extraire le tableau des données
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(text, 'text/html');
+                const table = doc.querySelector('table');
+                
+                if (table) {
+                    document.getElementById('recentData').innerHTML = table;
+                } else {
+                    document.getElementById('recentData').innerHTML = '<p style="color: #999;">Aucune donnée pour le moment</p>';
+                }
+            } catch(error) {
+                document.getElementById('recentData').innerHTML = '<p style="color: #999;">Impossible de charger les données</p>';
+            }
+        }
+        
+        // Envoyer le formulaire
+        document.getElementById('locationForm').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const formData = new URLSearchParams();
+            formData.append('latitude_value', document.getElementById('latitude').value);
+            formData.append('longitude_value', document.getElementById('longitude').value);
+            formData.append('datetime_record', document.getElementById('datetime').value);
+            formData.append('device_id', document.getElementById('imei').value);
+            
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                // Afficher un message de chargement
+                resultDiv.innerHTML = '<div class="result" style="display: block; background: #e7f3ff; color: #004085;">⏳ Envoi en cours...</div>';
+                
+                const response = await fetch('recordPosition.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const text = await response.text();
+                
+                if (response.ok && text.includes('successfully')) {
+                    resultDiv.innerHTML = '<div class="result success">✅ ' + text + '</div>';
+                    // Recharger les données récentes
+                    loadRecentData();
+                    // Réinitialiser l'IMEI pour le prochain test
+                    setTimeout(() => {
+                        document.getElementById('imei').value = 'TEST_HTML_' + Math.floor(Math.random() * 1000);
+                    }, 1000);
+                } else {
+                    resultDiv.innerHTML = '<div class="result error">❌ Erreur: ' + text + '</div>';
+                }
+            } catch(error) {
+                resultDiv.innerHTML = '<div class="result error">❌ Erreur de connexion: ' + error.message + '</div>';
+            }
+            
+            // Cacher le message après 3 secondes
+            setTimeout(() => {
+                if (resultDiv.innerHTML.includes('success') || resultDiv.innerHTML.includes('Erreur')) {
+                    setTimeout(() => {
+                        resultDiv.innerHTML = '';
+                    }, 3000);
+                }
+            }, 1000);
+        };
+        
+        // Charger les données au démarrage
+        loadRecentData();
+        
+        // Rafraîchir les données toutes les 10 secondes
+        setInterval(loadRecentData, 10000);
+    </script>
+</body>
+</html>

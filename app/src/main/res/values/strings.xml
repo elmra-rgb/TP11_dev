@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">TP11_GeoLoc</string>
+    <string name="no_location">No location detected yet</string>
+    <string name="gps_enabled">GPS provider %s is enabled</string>
+    <string name="gps_disabled">GPS provider %s is disabled</string>
+    <string name="status_changed">Provider %1$s status changed to: %2$s</string>
+    <string name="new_coords">New position:\nLatitude: %1$.6f\nLongitude: %2$.6f\nAccuracy: %3$.1f m</string>
+    <string name="send_success">Data sent successfully to server</string>
+    <string name="send_error">Failed to send data to server</string>
+</resources>
