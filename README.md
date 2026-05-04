@@ -366,26 +366,6 @@ function saveLocationData() {
 - **PHP/MySQL** : réception et stockage des données côté serveur
 - **Architecture MVC côté serveur** : classe, DAO, service, connexion
 - **Requêtes préparées PDO** : protection contre les injections SQL
-
-## Captures d'écran
-
-| # | Description |
-|---|-------------|
-| pic1 | Formulaire HTML de test pour l'envoi de positions |
-| pic2 | phpMyAdmin après envoi depuis le formulaire HTML |
-| pic3 | Dialogue de demande d'accès à la localisation |
-| pic4 | Écran principal de l'application après accord |
-| pic5 | phpMyAdmin avec ma position réelle enregistrée |
-
-## Dépannage
-
-| Problème | Solution |
-|----------|----------|
-| L'application ne trouve pas le serveur | Vérifier que téléphone et Mac sont sur le même WiFi |
-| Erreur 404 | Vérifier le chemin du script PHP dans `serverUrl` |
-| Aucune position | Activer le GPS et vérifier les permissions |
-| MySQL refuse la connexion | Vérifier mot de passe `root` dans `DatabaseLink.php` |
-
 ---
 
 **Auteur** : ELHEZZAM RANIA  
